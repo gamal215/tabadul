@@ -102,7 +102,7 @@ label{display:block;font-size:13px;font-weight:700;color:#3c4753;margin:12px 0 6
 <noscript><div class="wrap"><div class="card">لازم تشغّل الجافاسكريبت في المتصفح عشان التطبيق يشتغل.</div></div></noscript>
 <script>
 // ═══ اسم المبرمج (غيّره من هنا وبس) ═══
-var MAKER={name:"اسم المبرمج",handle:"@handle",url:""};
+var MAKER={name:"سطر",handle:"@satr_dev",url:"https://x.com/satr_dev"};
 // ===== عنوان السيرفر (الباك اند) =====
 var API_BASE="https://tabadul-6tr.pages.dev";
 // ═══════════════════════════════════════
@@ -197,7 +197,7 @@ function authScreen(){
      '<div class="step"><b>2</b><span>تحط لينك بوستك وتختار نوع التفاعل وعدد الناس، وتدفع من نقاطك.</span></div>'+
      '<div class="step"><b>3</b><span>التبادل بين ناس حقيقية بس. مفيش باسورد لأي حساب، ومفيش أي تشغيل تلقائي.</span></div>'+
    '</div><p class="hint">بندخل بالإيميل بس من غير باسورد. مبنطلبش باسورد أي حساب سوشيال ولا بندخل عليه.</p></div>'+
-   '<button class="btn ghost small" onclick="S.publicView=\'sources\';render()">مصادر برمجة مجانية</button>'+
+   '<button class="btn ghost small" onclick="S.publicView=\'sources\';render()">مصادر برمجة مجانية</button><div style="height:8px"></div><button class="btn ghost small" onclick="S.publicView=\'about\';render()">عن التطبيق</button>'+
   '</div>';
 }
 
@@ -256,6 +256,17 @@ function walletScreen(){
     (logs.length?logs.map(function(l){return '<div class="log"><span class="'+(l.delta>0?"plus":(l.delta<0?"minus":""))+'">'+(l.delta>0?"+"+l.delta:(l.delta<0?l.delta:"•"))+'</span><span>'+esc(l.text)+'</span><span class="t">'+ago(l.at)+'</span></div>';}).join(""):'<div class="card empty">لسه مفيش حركة على حسابك.</div>');
 }
 
+function aboutScreen(){
+  return '<h2>عن التطبيق</h2><div class="card"><h3>تبادل</h3><p class="lead" style="margin:0">منصة تبادل تفاعل بين ناس حقيقية. انت بتتفاعل مع بوستات غيرك وتكسب نقاط، وتصرف النقاط عشان بوستاتك توصل لناس تانية. مفيش بوتات، مفيش حسابات وهمية، ومفيش أي دخول على حسابات حد.</p></div>'+
+   '<div class="card"><h3>النقاط</h3><div class="steps">'+
+     '<div class="step"><b>1</b><span>لايك ٣ نقاط • مشاهدة ٢ • كومنت ٥ • متابعة ٥.</span></div>'+
+     '<div class="step"><b>2</b><span>كل بوست بيكلف النقاط دي لكل شخص تختاره.</span></div>'+
+     '<div class="step"><b>3</b><span>الرصيد بيتحسب على السيرفر، مش في المتصفح.</span></div>'+
+   '</div></div>'+
+   '<div class="card"><h3>صاحب الأداة</h3><div class="who" style="font-size:16px">'+esc(MAKER.name)+' <span class="badge">'+esc(MAKER.handle)+'</span></div><p class="mono" style="margin-top:6px">'+(MAKER.url?'<a href="'+MAKER.url+'" target="_blank" rel="noopener">'+esc(MAKER.url)+'</a>':"")+'</p></div>'+
+   '<div class="credit">التطبيق من عمل '+esc(MAKER.name)+' — '+esc(MAKER.handle)+'</div>';
+}
+
 function accountScreen(){
   var d=S.data,u=d.user,left=Math.max(0,d.limits.vipAt-u.totalDone),pct=Math.min(100,Math.round(u.totalDone/d.limits.vipAt*100));
   var vipCard=u.vip
@@ -270,7 +281,8 @@ function accountScreen(){
       '<div class="step"><b>4</b><span>ممنوع أي حسابات وهمية أو أدوات تشغيل تلقائي. التفاعل بإيد إنسان حقيقي.</span></div>'+
       '<div class="step"><b>5</b><span>أي لينك مخالف أو محتوى مش نضيف بيتشال.</span></div>'+
     '</div></div>'+
-    '<button class="btn ghost small" onclick="logout()">خروج من الحساب</button>'+
+    '<div style="height:8px"></div><button class="btn ghost small" onclick="go(\'about\')">عن التطبيق</button>'+
+    '<div style="height:8px"></div><button class="btn ghost small" onclick="logout()">خروج من الحساب</button>'+
     '<div class="credit">التطبيق من عمل '+esc(MAKER.name)+(MAKER.handle?' — <a href="'+(MAKER.url||("#"))+'" target="_blank" rel="noopener">'+esc(MAKER.handle)+'</a>':"")+'</div>';
 }
 
@@ -278,10 +290,10 @@ function render(){
   header();
   var app=document.getElementById("app");
   if(!S.data){
-    app.innerHTML=S.publicView==="sources"?sourcesScreen(1):authScreen();
+    app.innerHTML=S.publicView==="sources"?sourcesScreen(1):(S.publicView==="about"?'<div style="height:14px"></div><button class="btn ghost small" onclick="S.publicView=\'\';render()">رجوع</button>'+aboutScreen():authScreen());
     nav();return;
   }
-  var map={earn:earnScreen,spend:spendScreen,wallet:walletScreen,sources:function(){return sourcesScreen(0);},account:accountScreen};
+  var map={earn:earnScreen,spend:spendScreen,wallet:walletScreen,sources:function(){return sourcesScreen(0);},account:accountScreen,about:aboutScreen};
   app.innerHTML=(map[S.tab]||earnScreen)();
   nav();
 }
