@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7c66">
+<meta name="description" content="تبادل — تفاعل حقيقي بين ناس حقيقية بنظام نقاط">
+<title>تبادل — تفاعل حقيقي</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#131a21;--muted:#6b7681;--brand:#0e7c66;--brand-d:#0a5f4e;--soft:#e7f4f0;--accent:#f59e0b;--line:#e7eaee;--danger:#b42318;--vip:#8b5cf6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",Arial,sans-serif;font-size:16px;line-height:1.65}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+a{color:inherit;text-decoration:none}
+input{font:inherit;width:100%}
+.wrap{max-width:540px;margin:0 auto;padding:0 14px 104px}
+header.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:540px;margin:0 auto;padding:9px 14px;display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;flex:0 0 auto}
+.brand{font-weight:700;font-size:17px;line-height:1.15}
+.brand small{display:block;font-weight:400;font-size:11px;color:var(--muted)}
+.pill{margin-inline-start:auto;background:var(--soft);color:var(--brand-d);border-radius:999px;padding:7px 13px;font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+.pill b{font-size:16px}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+.nav-in{max-width:540px;margin:0 auto;display:flex}
+.nav-in button{flex:1;padding:7px 0 8px;color:#8b96a1;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-in button.on{color:var(--brand);font-weight:700}
+.nav-in svg{width:22px;height:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:19px;margin:16px 2px 4px}
+h3{font-size:15px;margin:0 0 8px}
+p.lead{color:var(--muted);font-size:14px;margin:0 2px 8px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border-radius:14px;background:var(--brand);color:#fff;font-weight:700;font-size:16px}
+.btn:disabled{opacity:.55}
+.btn.ghost{background:#fff;color:var(--brand-d);border:1.5px solid var(--brand)}
+.btn.small{min-height:44px;font-size:15px;border-radius:12px}
+.row{display:flex;gap:8px}
+.row>*{flex:1}
+label{display:block;font-size:13px;font-weight:700;color:#3c4753;margin:12px 0 6px}
+.field{min-height:50px;border:1.5px solid var(--line);border-radius:13px;padding:12px 14px;background:#fbfcfd;font-size:16px;color:var(--ink)}
+.field:focus{outline:0;border-color:var(--brand);background:#fff}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:#fbfcfd;border-radius:12px;padding:9px 11px;font-size:14px;font-weight:600;color:#455160}
+.seg button.on{border-color:var(--brand);background:var(--soft);color:var(--brand-d)}
+.post{margin:12px 0}
+.post-h{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.badge{background:#eef2f6;color:#41505e;border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700}
+.badge.task{background:#eaf3ff;color:#1d4e89}
+.badge.vip{background:#f3ecff;color:#5b21b6}
+.pts{margin-inline-start:auto;background:#fff6e5;color:#8a5a00;border-radius:8px;padding:3px 9px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.post-t{font-weight:700;font-size:16px;margin-bottom:2px;word-break:break-word}
+.post-m{color:var(--muted);font-size:13px;margin-bottom:10px}
+.bar{height:7px;background:#eef1f4;border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.big{font-size:40px;font-weight:800;line-height:1.1;letter-spacing:-1px}
+.stat{display:flex;gap:8px;margin-top:12px}
+.stat div{flex:1;background:#fbfcfd;border:1px solid var(--line);border-radius:13px;padding:10px;text-align:center}
+.stat b{display:block;font-size:19px}
+.stat span{font-size:11.5px;color:var(--muted)}
+.log{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.log:last-child{border-bottom:0}
+.log .t{color:var(--muted);font-size:12px;margin-inline-start:auto;white-space:nowrap}
+.plus{color:#0a7a5a;font-weight:800}
+.minus{color:#a8402f;font-weight:800}
+.empty{text-align:center;padding:26px 10px;color:var(--muted);font-size:14.5px}
+.empty svg{width:44px;height:44px;opacity:.35;margin-bottom:8px}
+.toast{position:fixed;left:14px;right:14px;bottom:88px;z-index:60;background:#131a21;color:#fff;border-radius:14px;padding:12px 16px;font-size:14.5px;text-align:center;opacity:0;transform:translateY(10px);transition:.22s;pointer-events:none;max-width:512px;margin:0 auto}
+.toast.on{opacity:1;transform:none}
+.hint{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+.auth{padding-top:22px}
+.auth .hero{background:linear-gradient(160deg,#0e7c66,#0a5f4e);border-radius:22px;padding:22px 18px;color:#fff;margin-bottom:6px}
+.auth .hero h1{font-size:23px;margin:0 0 6px;line-height:1.3}
+.auth .hero p{margin:0;font-size:14px;opacity:.92}
+.steps{display:flex;flex-direction:column;gap:10px;margin:4px 0 0}
+.step{display:flex;gap:10px;font-size:14px;color:#3c4753}
+.step b{flex:0 0 24px;height:24px;border-radius:50%;background:var(--soft);color:var(--brand-d);display:flex;align-items:center;justify-content:center;font-size:13px}
+.mono{font-size:12.5px;color:var(--muted);word-break:break-all}
+.skel{height:86px;border-radius:16px;background:linear-gradient(90deg,#eef1f4,#f7f9fa,#eef1f4);background-size:200% 100%;animation:sh 1.2s infinite;margin:12px 0}
+@keyframes sh{0%{background-position:0 0}100%{background-position:-200% 0}}
+.err{background:#fdeceb;color:var(--danger);border:1px solid #f6d3cf;border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.okbox{background:var(--soft);color:var(--brand-d);border-radius:12px;padding:10px 12px;font-size:14px;margin:10px 0}
+.vipbox{background:linear-gradient(150deg,#f5f0ff,#ede4ff);border:1px solid #e2d5ff;border-radius:16px;padding:14px;margin:12px 0}
+.vipbox h3{color:#4c1d95}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:#eef2f6;color:#41505e;font-weight:800;flex:0 0 auto;border:2px solid #e3e8ee}
+.av-vip{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;border:0;box-shadow:0 0 0 2px #f3ecff,0 0 14px rgba(124,58,237,.55)}
+.badge.founder{background:#fff2d6;color:#8a5a00}
+.who{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.credit{text-align:center;font-size:12.5px;color:var(--muted);margin:16px 0 4px}
+.credit a{color:var(--brand-d);font-weight:700}
+.src{display:block;padding:11px 0;border-bottom:1px solid var(--line)}
+.src:last-child{border-bottom:0}
+.src b{display:block;font-size:15px;color:var(--brand-d)}
+.src span{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top" id="top"></header>
+<div class="wrap" id="app"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+<nav class="bottom" id="nav" style="display:none"></nav>
+<div class="toast" id="toast"></div>
+<noscript><div class="wrap"><div class="card">لازم تشغّل الجافاسكريبت في المتصفح عشان التطبيق يشتغل.</div></div></noscript>
+<script>
+// ═══ اسم المبرمج (غيّره من هنا وبس) ═══
+var MAKER={name:"اسم المبرمج",handle:"@handle",url:""};
+// ===== عنوان السيرفر (الباك اند) =====
+var API_BASE="https://tabadul-6tr.pages.dev";
+// ═══════════════════════════════════════
+var TASKS={like:{t:"لايك",p:3},comment:{t:"كومنت",p:5},view:{t:"مشاهدة",p:2},follow:{t:"متابعة",p:5}};
+var PLAT={facebook:"فيسبوك",instagram:"إنستجرام",tiktok:"تيك توك",youtube:"يوتيوب",other:"لينك"};
+var SOURCES=[
+ {g:"بالعربي",items:[
+  ["أكاديمية حسوب","https://academy.hsoub.com/","دورات وشرح برمجة بالعربي"],
+  ["إلزيرو","https://elzero.org/","أشهر كورسات الويب بالعربي"],
+  ["MDN بالعربي","https://developer.mozilla.org/ar/","مرجع الويب الرسمي"],
+  ["freeCodeCamp عربي","https://www.freecodecamp.org/arabic/","كورسات مجانية بشهادة"]
+ ]},
+ {g:"بالإنجليزي",items:[
+  ["freeCodeCamp","https://www.freecodecamp.org/","منهج كامل من الصفر"],
+  ["The Odin Project","https://www.theodinproject.com/","مسار تطوير ويب متكامل"],
+  ["CS50x","https://cs50.harvard.edu/x/","كورس هارفارد لعلوم الحاسب"],
+  ["W3Schools","https://www.w3schools.com/","مرجع سريع للأكواد"]
+ ]},
+ {g:"خرائط طريق وتدريب",items:[
+  ["roadmap.sh","https://roadmap.sh/","خريطة أي تخصص برمجي"],
+  ["Exercism","https://exercism.org/","تمارين بمراجعة من مبرمجين"],
+  ["LeetCode","https://leetcode.com/","مسائل تدريب للمقابلات"]
+ ]}
+];
+var S={token:localStorage.getItem("tb_token")||"",me:null,data:null,tab:"earn",opened:{},busy:false,err:"",authMode:"signup",task:"like",slots:10,publicView:"",cfg:{}};
+
+function avatar(name,vip,size){var ch=String(name||"?").trim().charAt(0)||"?";return '<span class="av'+(vip?" av-vip":"")+'" style="width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*0.44)+'px">'+esc(ch)+'</span>';}
+function badges(vip,founder){return (founder?'<span class="badge founder">المؤسس</span>':'')+(vip?'<span class="badge vip">VIP</span>':'');}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("on");},2600);}
+function arDate(ts){var M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];var d=new Date(ts);return d.getDate()+' '+M[d.getMonth()]+' '+d.getFullYear();}
+function ago(ts){var s=Math.floor((Date.now()-ts)/1000);if(s<60)return "الآن";var m=Math.floor(s/60);if(m<60)return "قبل "+m+" د";var h=Math.floor(m/60);if(h<24)return "قبل "+h+" س";return "قبل "+Math.floor(h/24)+" يوم";}
+function detect(u){u=String(u||"").toLowerCase();if(/facebook\.com|fb\.watch|fb\.me/.test(u))return "facebook";if(/instagram\.com|instagr\.am/.test(u))return "instagram";if(/tiktok\.com/.test(u))return "tiktok";if(/youtube\.com|youtu\.be/.test(u))return "youtube";return "other";}
+
+var ICON={
+ earn:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.6 2.6L16 9.6"/></svg>',
+ spend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 4L9.5 14.5"/><path d="M20 4l-5.5 16-3.2-6.2L5 10.5 20 4z"/></svg>',
+ wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2" fill="currentColor" stroke="none"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 016.5 3H19v15H6.5A2.5 2.5 0 004 20.5V5.5z"/><path d="M8 7h7"/></svg>',
+ user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.6 3.9-5.2 7-5.2s5.6 1.6 7 5.2"/></svg>',
+ logo:'<svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#0e7c66"/><path d="M14 19h13a5 5 0 010 10h-4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M34 29H21a5 5 0 010-10h4" stroke="#9fe3d1" stroke-width="2.6" stroke-linecap="round"/><path d="M31 15l3 4-3 4M17 25l-3 4 3 4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+
+function api(path,body){
+  var opt=body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"};
+  return fetch(API_BASE+"/api"+path,opt).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var e=new Error(j.error||"net");e.code=j.error;throw e;}return j;});});
+}
+var MSG={points:"نقاطك مش كافية للخطوة دي. اكسب نقاط الأول.",cap:"وصلت حد التفاعلات المسموح بيه النهاردة. ارجع بكرة.",own:"مش ينفع تتفاعل مع بوستك انت.",already:"انت عملت التفاعل ده قبل كده.",full:"البوست ده خد نصيبه خلاص.",notfound:"مفيش حساب بالإيميل ده.",badmail:"اكتب إيميل صح.",badname:"اكتب اسمك (حرفين على الأقل).",badurl:"حط لينك صح يبدأ بـ http.",badplatform:"اللينك مش من فيسبوك أو إنستجرام أو تيك توك أو يوتيوب.",badtitle:"اكتب وصف قصير للبوست.",manyposts:"نشرت بوستات كتير النهاردة، جرب بكرة.",duppost:"انت ناشر نفس اللينك قبل كده.",net:"النت قطع. جرب تاني.",server:"في مشكلة في السيرفر. جرب تاني بعد شوية."};
+function msg(e){return MSG[e.code]||MSG.net;}
+
+function header(){
+  var d=S.data,p="";
+  if(d&&d.user){p='<div class="pill">'+(d.user.vip?'<span style="color:#5b21b6">VIP</span> ':'')+'<b>'+d.user.points+'</b> نقطة</div>';}
+  document.getElementById("top").innerHTML='<div class="top-in"><span class="logo">'+ICON.logo+'</span><span class="brand">تبادل<small>تفاعل حقيقي بين ناس حقيقية</small></span>'+p+'</div>';
+}
+function nav(){
+  var el=document.getElementById("nav");
+  if(!S.data){el.style.display="none";return;}
+  el.style.display="block";
+  var items=[["earn","اكسب",ICON.earn],["spend","اصرف",ICON.spend],["wallet","رصيدي",ICON.wallet],["sources","مصادر",ICON.book],["account","حسابي",ICON.user]];
+  el.innerHTML='<div class="nav-in">'+items.map(function(i){return '<button class="'+(S.tab===i[0]?"on":"")+'" onclick="go(\''+i[0]+'\')">'+i[2]+'<span>'+i[1]+'</span></button>';}).join("")+'</div>';
+}
+function go(t){S.tab=t;S.err="";S.publicView="";render();window.scrollTo(0,0);}
+
+function sourcesScreen(back){
+  var body=SOURCES.map(function(g){
+    return '<div class="card"><h3>'+g.g+'</h3>'+g.items.map(function(i){
+      return '<a class="src" href="'+i[1]+'" target="_blank" rel="noopener noreferrer"><b>'+i[0]+'</b><span>'+i[2]+'</span></a>';
+    }).join("")+'</div>';
+  }).join("");
+  return (back?'<div style="height:14px"></div><button class="btn ghost small" onclick="S.publicView=\'\';render()">رجوع</button>':"")+
+    '<h2>مصادر برمجة مجانية</h2><p class="lead">لينكات بتعلم برمجة بجد، بالعربي والإنجليزي، ومجانية بالكامل.</p>'+body;
+}
+
+function authScreen(){
+  var signup=S.authMode==="signup";
+  return '<div class="auth">'+
+   '<div class="hero"><h1>تفاعل حقيقي، من ناس حقيقية</h1><p>تتفاعل مع بوستات غيرك وتكسب نقاط، وتصرف النقاط عشان بوستاتك توصل لناس تانية.</p></div>'+
+   '<div class="card">'+
+     '<h3>'+(signup?"اعمل حسابك":"ادخل على حسابك")+'</h3>'+
+     (signup?'<label>اسمك</label><input class="field" id="f_name" placeholder="اكتب اسمك" autocomplete="name">':"")+
+     '<label>الإيميل</label><input class="field" id="f_mail" type="email" inputmode="email" placeholder="name@example.com" autocomplete="email">'+
+     (S.err?'<div class="err">'+esc(S.err)+'</div>':"")+
+     '<div style="height:14px"></div>'+
+     '<button class="btn" onclick="'+(signup?"doSignup()":"doLogin()")+'" id="f_go">'+(signup?"يلا نبدأ":"دخول")+'</button>'+
+     '<div style="height:10px"></div>'+
+     '<button class="btn ghost small" onclick="S.authMode=\''+(signup?"login":"signup")+'\';S.err=\'\';render()">'+(signup?"عندك حساب؟ دخول":"معندكش حساب؟ اعمل واحد")+'</button>'+
+     (S.cfg&&S.cfg.fb?'<div style="height:10px"></div><a class="btn small" style="background:#1877f2" href="'+API_BASE+'/api/fb/start">متابعة بفيسبوك</a>':'')+
+   '</div>'+
+   '<div class="card"><h3>إزاي بيشتغل؟</h3><div class="steps">'+
+     '<div class="step"><b>1</b><span>تفتح بوست حد تاني، تعمل التفاعل بنفسك، وترجع تدوس «عملت» وتكسب نقاط.</span></div>'+
+     '<div class="step"><b>2</b><span>تحط لينك بوستك وتختار نوع التفاعل وعدد الناس، وتدفع من نقاطك.</span></div>'+
+     '<div class="step"><b>3</b><span>التبادل بين ناس حقيقية بس. مفيش باسورد لأي حساب، ومفيش أي تشغيل تلقائي.</span></div>'+
+   '</div><p class="hint">بندخل بالإيميل بس من غير باسورد. مبنطلبش باسورد أي حساب سوشيال ولا بندخل عليه.</p></div>'+
+   '<button class="btn ghost small" onclick="S.publicView=\'sources\';render()">مصادر برمجة مجانية</button>'+
+  '</div>';
+}
+
+function earnScreen(){
+  var d=S.data,feed=d.feed||[];
+  var body=feed.length?feed.map(function(p){
+    var opened=!!S.opened[p.id];
+    return '<div class="card post">'+
+      '<div class="post-h">'+avatar(p.ownerName,p.ownerVip,32)+'<span class="who">'+esc(p.ownerName)+badges(p.ownerVip,p.ownerFounder)+'</span><span class="pts">+'+p.reward+' نقاط</span></div>'+
+      '<div class="post-h" style="margin-top:0"><span class="badge">'+esc(PLAT[p.platform]||"لينك")+'</span><span class="badge task">'+esc((TASKS[p.task]||TASKS.like).t)+'</span></div>'+
+      '<div class="post-t">'+esc(p.title)+'</div>'+
+      '<div class="post-m">فاضل '+p.remaining+' تفاعل</div>'+
+      '<div class="row"><a class="btn ghost small" style="flex:1" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" onclick="S.opened[\''+p.id+'\']=1;setTimeout(render,300)">افتح البوست</a>'+
+      '<button class="btn small" style="flex:1" onclick="doDone(\''+p.id+'\')" '+(opened?"":"disabled")+'>'+(opened?"عملت ✓":"اعمله الأول")+'</button></div>'+
+    '</div>';
+  }).join(""):'<div class="card empty">'+ICON.earn+'<div>مفيش بوستات محتاجة تفاعل دلوقتي.<br>جرّب تحديث الصفحة بعد شوية.</div></div>';
+  return '<h2>اكسب نقاط</h2><p class="lead">افتح البوست، اعمل التفاعل بنفسك، وارجع دوس «عملت».</p>'+
+    (S.err?'<div class="err">'+esc(S.err)+'</div>':"")+
+    '<div class="okbox">رصيدك '+d.user.points+' نقطة • كسبت النهاردة '+d.stats.earnedToday+' نقطة • '+d.stats.doneToday+'/'+d.limits.earn+' تفاعل</div>'+
+    body+'<button class="btn ghost small" onclick="load(1)">تحديث</button>';
+}
+
+function spendScreen(){
+  var d=S.data;
+  var tasks=Object.keys(TASKS).map(function(k){return '<button class="'+(S.task===k?"on":"")+'" onclick="S.task=\''+k+'\';render()">'+TASKS[k].t+' • '+TASKS[k].p+' نقطة</button>';}).join("");
+  var slots=[3,5,10,20].map(function(n){return '<button class="'+(S.slots===n?"on":"")+'" onclick="S.slots='+n+';render()">'+n+' شخص</button>';}).join("");
+  var cost=(S.slots||10)*TASKS[S.task||"like"].p;
+  var plat=detect(S.draftUrl||"");
+  var mine=(d.myPosts||[]).map(function(p){
+    var done=p.slots-p.remaining,pct=Math.round(done/p.slots*100);
+    return '<div class="card post"><div class="post-h"><span class="badge">'+esc(PLAT[p.platform]||"لينك")+'</span><span class="badge task">'+esc((TASKS[p.task]||TASKS.like).t)+'</span><span class="pts">'+p.remaining+' باقي</span></div>'+
+      '<div class="post-t">'+esc(p.title)+'</div><div class="bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="post-m">'+done+' من '+p.slots+' شخص عملوا التفاعل • '+ago(p.createdAt)+'</div>'+
+      '<a class="btn ghost small" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer">شوف البوست</a></div>';
+  }).join("");
+  return '<h2>اصرف نقاط</h2><p class="lead">حط لينك بوستك، اختار نوع التفاعل وعدد الناس، والباقي علينا.</p>'+
+    (S.err?'<div class="err">'+esc(S.err)+'</div>':"")+
+    '<div class="card">'+
+      '<label>لينك البوست</label><input class="field" id="p_url" inputmode="url" placeholder="https://www.facebook.com/..." value="'+esc(S.draftUrl||"")+'" oninput="updPlat(this.value)">'+
+      '<p class="hint" id="plat_hint">'+(plat==="other"?"المنصة بتتحدد من اللينك (فيسبوك / إنستجرام / تيك توك / يوتيوب)":"المنصة: "+PLAT[plat])+'</p>'+
+      '<label>نوع التفاعل</label><div class="seg">'+tasks+'</div>'+
+      '<label>وصف قصير</label><input class="field" id="p_title" maxlength="70" placeholder="مثال: بوست جديد عن الدرس" value="'+esc(S.draftTitle||"")+'">'+
+      '<label>عدد الناس</label><div class="seg">'+slots+'</div>'+
+      '<div style="height:14px"></div>'+
+      '<button class="btn" onclick="doPost()">انشر بوستك • '+cost+' نقطة</button>'+
+      '<p class="hint">رصيدك '+d.user.points+' نقطة • نشرت النهاردة '+d.stats.postedToday+'/'+d.limits.posts+' بوست</p>'+
+    '</div>'+(mine?'<h2>بوستاتي</h2>'+mine:'');
+}
+
+function walletScreen(){
+  var d=S.data,logs=d.log||[];
+  return '<h2>رصيدي</h2>'+
+    '<div class="card" style="text-align:center"><div class="mono">الرصيد الحالي</div><div class="big">'+d.user.points+'</div><div class="mono">نقطة</div>'+
+    '<div class="stat"><div><b>'+d.stats.totalDone+'</b><span>تفاعل عملته</span></div><div><b>'+d.stats.incoming+'</b><span>تفاعل جالك</span></div><div><b>'+d.stats.earnedToday+'</b><span>كسبت النهاردة</span></div></div></div>'+
+    '<h3 style="margin:16px 2px 6px">سجل الحركة</h3>'+
+    (logs.length?logs.map(function(l){return '<div class="log"><span class="'+(l.delta>0?"plus":(l.delta<0?"minus":""))+'">'+(l.delta>0?"+"+l.delta:(l.delta<0?l.delta:"•"))+'</span><span>'+esc(l.text)+'</span><span class="t">'+ago(l.at)+'</span></div>';}).join(""):'<div class="card empty">لسه مفيش حركة على حسابك.</div>');
+}
+
+function accountScreen(){
+  var d=S.data,u=d.user,left=Math.max(0,d.limits.vipAt-u.totalDone),pct=Math.min(100,Math.round(u.totalDone/d.limits.vipAt*100));
+  var vipCard=u.vip
+   ? '<div class="vipbox"><h3>انت VIP 🎉</h3><p class="mono" style="color:#5b21b6">أولوية في العرض • '+d.limits.posts+' بوستات في اليوم • سقف '+d.limits.earn+' تفاعل يوميًا</p></div>'
+   : '<div class="vipbox"><h3>VIP</h3><p class="mono">فاضل '+left+' تفاعل وتدخل VIP</p><div class="bar" style="background:#e6dcff"><i style="width:'+pct+'%;background:#7c3aed"></i></div><p class="mono">مزايا VIP: أولوية في العرض، '+10+' بوستات في اليوم بدل '+5+'، وسقف '+35+' تفاعل يوميًا بدل '+20+'.</p></div>';
+  return '<h2>حسابي</h2><div class="card"><div style="display:flex;gap:12px;align-items:center">'+avatar(u.name,u.vip,56)+'<div><div class="who" style="font-size:17px">'+esc(u.name)+badges(u.vip,u.founder)+'</div><div class="mono">'+esc(u.email)+'</div><div class="mono">معانا من '+arDate(u.joined)+'</div></div></div></div>'+
+    vipCard+
+    '<div class="card"><h3>قواعد التبادل</h3><div class="steps">'+
+      '<div class="step"><b>1</b><span>مفيش باسورد ومفيش دخول على أي حساب سوشيال. انت اللي بتفتح البوست وتعمل التفاعل بنفسك.</span></div>'+
+      '<div class="step"><b>2</b><span>ممنوع التفاعل مع بوستك، وممنوع تكرر نفس البوست.</span></div>'+
+      '<div class="step"><b>3</b><span>نقاط التفاعل: لايك ٣ • مشاهدة ٢ • كومنت ٥ • متابعة ٥. والبوست بيكلف النقاط دي لكل شخص.</span></div>'+
+      '<div class="step"><b>4</b><span>ممنوع أي حسابات وهمية أو أدوات تشغيل تلقائي. التفاعل بإيد إنسان حقيقي.</span></div>'+
+      '<div class="step"><b>5</b><span>أي لينك مخالف أو محتوى مش نضيف بيتشال.</span></div>'+
+    '</div></div>'+
+    '<button class="btn ghost small" onclick="logout()">خروج من الحساب</button>'+
+    '<div class="credit">التطبيق من عمل '+esc(MAKER.name)+(MAKER.handle?' — <a href="'+(MAKER.url||("#"))+'" target="_blank" rel="noopener">'+esc(MAKER.handle)+'</a>':"")+'</div>';
+}
+
+function render(){
+  header();
+  var app=document.getElementById("app");
+  if(!S.data){
+    app.innerHTML=S.publicView==="sources"?sourcesScreen(1):authScreen();
+    nav();return;
+  }
+  var map={earn:earnScreen,spend:spendScreen,wallet:walletScreen,sources:function(){return sourcesScreen(0);},account:accountScreen};
+  app.innerHTML=(map[S.tab]||earnScreen)();
+  nav();
+}
+
+function updPlat(v){S.draftUrl=v;var el=document.getElementById("plat_hint");if(!el)return;var p=detect(v);el.textContent=(p==="other"?"المنصة بتتحدد من اللينك (فيسبوك / إنستجرام / تيك توك / يوتيوب)":"المنصة: "+PLAT[p]);}
+function doSignup(){
+  var n=(document.getElementById("f_name").value||"").trim(),m=(document.getElementById("f_mail").value||"").trim();
+  if(n.length<2){S.err=MSG.badname;render();return;}
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){S.err=MSG.badmail;render();return;}
+  S.err="";btnBusy(1);
+  api("/signup",{name:n,email:m}).then(function(r){S.token=r.token;localStorage.setItem("tb_token",r.token);return load(1);}).catch(function(e){S.err=msg(e);render();});
+}
+function doLogin(){
+  var m=(document.getElementById("f_mail").value||"").trim();
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){S.err=MSG.badmail;render();return;}
+  S.err="";btnBusy(1);
+  api("/login",{email:m}).then(function(r){S.token=r.token;localStorage.setItem("tb_token",r.token);return load(1);}).catch(function(e){S.err=msg(e);render();});
+}
+function btnBusy(on){var b=document.getElementById("f_go");if(b){b.disabled=on;b.textContent=on?"لحظة...":(S.authMode==="signup"?"يلا نبدأ":"دخول");}}
+function doDone(id){
+  if(S.busy)return;S.busy=true;
+  api("/done",{token:S.token,postId:id}).then(function(r){toast("تم +"+r.points+" نقاط");return load(1);}).catch(function(e){S.err=msg(e);render();}).then(function(){S.busy=false;});
+}
+function doPost(){
+  var url=(document.getElementById("p_url").value||"").trim(),title=(document.getElementById("p_title").value||"").trim();
+  S.draftUrl=url;S.draftTitle=title;
+  if(!/^https?:\/\/\S+\.\S+/.test(url)){S.err=MSG.badurl;render();return;}
+  if(detect(url)==="other"){S.err=MSG.badplatform;render();return;}
+  if(title.length<2){S.err=MSG.badtitle;render();return;}
+  S.err="";S.busy=true;
+  api("/post",{token:S.token,url:url,title:title,task:S.task||"like",slots:S.slots||10}).then(function(){
+    S.draftUrl="";S.draftTitle="";toast("بوستك اتنشر وبدأ يتعرض للناس");return load(1);
+  }).catch(function(e){S.err=msg(e);render();}).then(function(){S.busy=false;});
+}
+function logout(){localStorage.removeItem("tb_token");S.token="";S.data=null;S.tab="earn";render();}
+
+function load(){
+  if(!S.token){S.data=null;render();return Promise.resolve();}
+  return api("/state?token="+encodeURIComponent(S.token)).then(function(d){S.data=d;S.me=d.user;S.err="";render();})
+   .catch(function(e){if(e.code==="bad"||e.code==="net"){S.data=null;}render();});
+}
+function pickToken(){try{var h=(location.hash||"").replace(/^#/,"");var q=new URLSearchParams(h||location.search.replace(/^\?/,""));var t=q.get("token");if(t){localStorage.setItem("tb_token",t);S.token=t;history.replaceState(null,"","/");}}catch(e){}}
+pickToken();
+api("/config").then(function(c){S.cfg=c;render();}).catch(function(){});
+render();load();
+setInterval(function(){if(S.token&&!document.hidden)load();},45000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.token)load();});
+</script>
+</body>
+</html>
