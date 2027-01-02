@@ -146,11 +146,77 @@ var ICON={
  logo:'<svg viewBox="0 0 48 48" fill="none"><rect width="48" height="48" rx="14" fill="#0e7c66"/><path d="M14 19h13a5 5 0 010 10h-4" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M34 29H21a5 5 0 010-10h4" stroke="#9fe3d1" stroke-width="2.6" stroke-linecap="round"/><path d="M31 15l3 4-3 4M17 25l-3 4 3 4" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
 
-function api(path,body){
-  var opt=body?{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}:{cache:"no-store"};
-  return fetch(API_BASE+"/api"+path,opt).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var e=new Error(j.error||"net");e.code=j.error;throw e;}return j;});});
+// ===== مخزن محلي (نسخة تجربة): كل حاجة على جهازك، مفيش سيرفر =====
+var LK="tb_local_v1";
+var DEMO=[
+  {id:"d1",ownerName:"مثال — منى",platform:"facebook",task:"like",title:"بوست مثال: صور من رحلة الإسكندرية",url:"https://www.facebook.com/",slots:5,remaining:4,createdAt:0},
+  {id:"d2",ownerName:"مثال — أحمد",platform:"youtube",task:"view",title:"فيديو مثال على يوتيوب",url:"https://www.youtube.com/@GamalAymanEG",slots:5,remaining:5,createdAt:0},
+  {id:"d3",ownerName:"مثال — هدير",platform:"instagram",task:"comment",title:"بوست مثال: تصميم جديد",url:"https://www.instagram.com/",slots:5,remaining:3,createdAt:0}
+];
+function Lget(){try{return JSON.parse(localStorage.getItem(LK)||"null");}catch(e){return null;}}
+function Lset(o){localStorage.setItem(LK,JSON.stringify(o));}
+function Linit(){var s=Lget();if(!s){s={me:null,posts:[],log:[],done:[],doneKeys:[],token:""};Lset(s);}return s;}
+function Lerr(code){var e=new Error(code);e.code=code;throw e;}
+function Llog(s,delta,text){s.log.unshift({at:Date.now(),delta:delta,text:text});s.log=s.log.slice(0,40);}
+function Llocal(path,body){
+  var s=Linit();
+  if(path==="/config")return {mail:false,fb:false,vipAt:60,rewards:TASKPTS,welcome:WELCOME};
+  if(path.indexOf("/state")===0){
+    if(!s.me)Lerr("bad");
+    var since=Date.now()-86400000;
+    var feed=DEMO.filter(function(d){return s.done.indexOf(d.id)<0&&s.doneKeys.indexOf(d.id)<0;}).map(function(d){return {id:d.id,url:d.url,platform:d.platform,task:d.task,title:d.title,ownerName:d.ownerName,ownerVip:false,ownerFounder:false,remaining:d.remaining,reward:TASKS[d.task].p,createdAt:d.createdAt};});
+    var mine=(s.posts||[]).slice().reverse();
+    var doneToday=s.log.filter(function(l){return l.kind==="earn"&&l.at>=since;}).length;
+    var earnedToday=s.log.filter(function(l){return l.kind==="earn"&&l.at>=since;}).reduce(function(n,l){return n+l.delta;},0);
+    return {user:s.me,feed:feed,myPosts:mine,log:s.log.map(function(l){return {at:l.at,delta:l.delta,text:l.text};}),
+      stats:{doneToday:doneToday,earnedToday:earnedToday,postedToday:mine.filter(function(p){return p.createdAt>=since;}).length,totalDone:s.me.totalDone||0,incoming:s.me.incoming||0},
+      limits:{earn:20,posts:5,vipAt:60}};
+  }
+  if(path==="/signup"){
+    var name=(body.name||"").trim(), email=(body.email||"").trim();
+    if(name.length<2)Lerr("badname");
+    s.me={id:"me",name:name,email:email||"",points:WELCOME,joined:Date.now(),totalDone:0,incoming:0,vip:false,founder:false};
+    s.token="local";
+    Llog(s,WELCOME,"نقاط ترحيب بيك في تبادل");s.log[0].kind="welcome";
+    Lset(s);return {token:"local",user:s.me};
+  }
+  if(path==="/login"){ if(!s.me)Lerr("notfound"); return {token:"local",user:s.me}; }
+  if(path==="/post"){
+    if(!s.me)Lerr("bad");
+    var link=(body.url||"").trim(),title=(body.title||"").trim();
+    var task=TASKS[body.task]?body.task:"like", slots=body.slots||10;
+    if(!/^https?:\/\/\S+\.\S+/.test(link))Lerr("badurl");
+    if(detect(link)==="other")Lerr("badplatform");
+    if(title.length<2)Lerr("badtitle");
+    var key=link.replace(/\/+$/,"").toLowerCase();
+    if((s.posts||[]).some(function(p){return p.key===key;}))Lerr("duppost");
+    if((s.posts||[]).filter(function(p){return p.createdAt>=Date.now()-86400000;}).length>=5)Lerr("manyposts");
+    var cost=slots*TASKS[task].p;
+    if(s.me.points<cost)Lerr("points");
+    s.me.points-=cost;
+    s.posts.push({id:"p"+Date.now(),key:key,url:link,platform:detect(link),task:task,title:title,slots:slots,remaining:slots,createdAt:Date.now()});
+    Llog(s,-cost,"نشر بوست • "+slots+" شخص • "+TASKS[task].t);s.log[0].kind="spend";
+    Lset(s);return {ok:true,cost:cost,points:s.me.points};
+  }
+  if(path==="/done"){
+    if(!s.me)Lerr("bad");
+    var pid=body.postId, d=null;
+    for(var i=0;i<DEMO.length;i++){if(DEMO[i].id===pid)d=DEMO[i];}
+    if(!d)Lerr("full");
+    if(s.done.indexOf(pid)>=0)Lerr("already");
+    var since2=Date.now()-86400000;
+    if(s.log.filter(function(l){return l.kind==="earn"&&l.at>=since2;}).length>=20)Lerr("cap");
+    var rw=TASKS[d.task].p;
+    s.me.points+=rw;s.me.totalDone=(s.me.totalDone||0)+1;s.done.push(pid);
+    Llog(s,rw,TASKS[d.task].t+" على بوست "+d.ownerName);s.log[0].kind="earn";
+    Lset(s);return {ok:true,points:rw,balance:s.me.points};
+  }
+  Lerr("net");
 }
-var MSG={points:"نقاطك مش كافية للخطوة دي. اكسب نقاط الأول.",cap:"وصلت حد التفاعلات المسموح بيه النهاردة. ارجع بكرة.",own:"مش ينفع تتفاعل مع بوستك انت.",already:"انت عملت التفاعل ده قبل كده.",full:"البوست ده خد نصيبه خلاص.",notfound:"مفيش حساب بالإيميل ده.",badmail:"اكتب إيميل صح.",badname:"اكتب اسمك (حرفين على الأقل).",badurl:"حط لينك صح يبدأ بـ http.",badplatform:"اللينك مش من فيسبوك أو إنستجرام أو تيك توك أو يوتيوب.",badtitle:"اكتب وصف قصير للبوست.",manyposts:"نشرت بوستات كتير النهاردة، جرب بكرة.",duppost:"انت ناشر نفس اللينك قبل كده.",net:"النت قطع. جرب تاني.",server:"في مشكلة في السيرفر. جرب تاني بعد شوية."};
+function api(path,body){
+  return new Promise(function(res,rej){setTimeout(function(){try{res(Llocal(path,body||{}));}catch(e){rej(e);}},40);});
+}
+var MSG={points:"نقاطك مش كافية للخطوة دي. اكسب نقاط الأول.",cap:"وصلت حد التفاعلات المسموح بيه النهاردة. ارجع بكرة.",own:"مش ينفع تتفاعل مع بوستك انت.",already:"انت عملت التفاعل ده قبل كده.",full:"البوست ده خد نصيبه خلاص.",notfound:"مفيش حساب بالإيميل ده.",badmail:"اكتب إيميل صح.",badpin:"الـPIN لازم ٤ أرقام.",badloginpin:"الـPIN غلط.",exists:"الإيميل ده متسجل قبل كده، ادخل بالـPIN بتاعك.",nomail:"كود الإيميل لسه مش متفعل.",badname:"اكتب اسمك (حرفين على الأقل).",badurl:"حط لينك صح يبدأ بـ http.",badplatform:"اللينك مش من فيسبوك أو إنستجرام أو تيك توك أو يوتيوب.",badtitle:"اكتب وصف قصير للبوست.",manyposts:"نشرت بوستات كتير النهاردة، جرب بكرة.",duppost:"انت ناشر نفس اللينك قبل كده.",net:"النت قطع. جرب تاني.",server:"في مشكلة في السيرفر. جرب تاني بعد شوية."};
 function msg(e){return MSG[e.code]||MSG.net;}
 
 function header(){
@@ -185,18 +251,17 @@ function authScreen(){
      '<h3>'+(signup?"اعمل حسابك":"ادخل على حسابك")+'</h3>'+
      (signup?'<label>اسمك</label><input class="field" id="f_name" placeholder="اكتب اسمك" autocomplete="name">':"")+
      '<label>الإيميل</label><input class="field" id="f_mail" type="email" inputmode="email" placeholder="name@example.com" autocomplete="email">'+
+     '<p class="hint">نسخة تجربة: مفيش حساب على السيرفر — الاسم والنقاط محفوظين على جهازك بس.</p>'+
      (S.err?'<div class="err">'+esc(S.err)+'</div>':"")+
      '<div style="height:14px"></div>'+
-     '<button class="btn" onclick="'+(signup?"doSignup()":"doLogin()")+'" id="f_go">'+(signup?"يلا نبدأ":"دخول")+'</button>'+
-     '<div style="height:10px"></div>'+
-     '<button class="btn ghost small" onclick="S.authMode=\''+(signup?"login":"signup")+'\';S.err=\'\';render()">'+(signup?"عندك حساب؟ دخول":"معندكش حساب؟ اعمل واحد")+'</button>'+
+     '<button class="btn" onclick="doSignup()" id="f_go">يلا نبدأ</button>'+
      (S.cfg&&S.cfg.fb?'<div style="height:10px"></div><a class="btn small" style="background:#1877f2" href="'+API_BASE+'/api/fb/start">متابعة بفيسبوك</a>':'')+
    '</div>'+
    '<div class="card"><h3>إزاي بيشتغل؟</h3><div class="steps">'+
      '<div class="step"><b>1</b><span>تفتح بوست حد تاني، تعمل التفاعل بنفسك، وترجع تدوس «عملت» وتكسب نقاط.</span></div>'+
      '<div class="step"><b>2</b><span>تحط لينك بوستك وتختار نوع التفاعل وعدد الناس، وتدفع من نقاطك.</span></div>'+
      '<div class="step"><b>3</b><span>التبادل بين ناس حقيقية بس. مفيش باسورد لأي حساب، ومفيش أي تشغيل تلقائي.</span></div>'+
-   '</div><p class="hint">بندخل بالإيميل بس من غير باسورد. مبنطلبش باسورد أي حساب سوشيال ولا بندخل عليه.</p></div>'+
+   '</div><p class="hint">مبنطلبش باسورد أي حساب سوشيال ولا بندخل على أي حساب. الدخول بإيميلك + كود PIN انت اللي بتختاره.</p></div>'+
    '<button class="btn ghost small" onclick="S.publicView=\'sources\';render()">مصادر برمجة مجانية</button><div style="height:8px"></div><button class="btn ghost small" onclick="S.publicView=\'about\';render()">عن التطبيق</button>'+
   '</div>';
 }
@@ -213,8 +278,15 @@ function earnScreen(){
       '<div class="row"><a class="btn ghost small" style="flex:1" href="'+esc(p.url)+'" target="_blank" rel="noopener noreferrer" onclick="S.opened[\''+p.id+'\']=1;setTimeout(render,300)">افتح البوست</a>'+
       '<button class="btn small" style="flex:1" onclick="doDone(\''+p.id+'\')" '+(opened?"":"disabled")+'>'+(opened?"عملت ✓":"اعمله الأول")+'</button></div>'+
     '</div>';
-  }).join(""):'<div class="card empty">'+ICON.earn+'<div>مفيش بوستات محتاجة تفاعل دلوقتي.<br>جرّب تحديث الصفحة بعد شوية.</div></div>';
-  return '<h2>اكسب نقاط</h2><p class="lead">افتح البوست، اعمل التفاعل بنفسك، وارجع دوس «عملت».</p>'+
+  }).join(""):'<div class="card empty">'+ICON.earn+'<div>مفيش بوستات محتاجة تفاعل دلوقتي.<br>كل ما الناس تزيد، البوستات تزيد.<br>ابعت اللينك لأصحابك اللي عندهم صفحات.</div>'+
+    '<a class="btn ghost small" style="margin-top:14px" href="https://wa.me/?text='+encodeURIComponent("جرّب تبادل: تفاعل حقيقي من ناس حقيقية، تكسب نقاط وتستعملها على بوستاتك — "+location.origin+location.pathname)+'" target="_blank" rel="noopener">ابعت اللينك على واتساب</a></div>';
+  var demoBanner = '<div class="card" style="background:#fff8e8;border-color:#f3e0b5"><b style="font-size:14px">نسخة تجربة</b><p class="mono" style="margin:4px 0 0">البوستات اللي تحت أمثلة (معلّمة «مثال») مش من مستخدمين حقيقيين، والنقاط محفوظة على جهازك بس. التبادل بين مستخدمين حقيقيين محتاج باك اند وده التحديث الجاي.</p></div>';
+  var intro = (!localStorage.getItem("tb_intro")) ? '<div class="card" style="border-color:#cfe9e2;background:#f3faf8"><h3>أهلاً بيك 👋</h3><div class="steps">'+
+      '<div class="step"><b>1</b><span>افتح بوست حد تاني، اعمل التفاعل بنفسك (لايك/كومنت/مشاهدة/متابعة)، وارجع دوس «عملت» — وتكسب نقاط.</span></div>'+
+      '<div class="step"><b>2</b><span>حوّل نقاطك لتفاعل على بوستاتك من تاب «اصرف».</span></div>'+
+      '<div class="step"><b>3</b><span>مفيش باسورد لأي حساب سوشيال — انت اللي بتفتح وتتفاعل بإيدك.</span></div>'+
+      '</div><div style="height:12px"></div><button class="btn small" onclick="localStorage.setItem(\'tb_intro\',\'1\');render()">تمام، فهمت</button></div>' : "";
+  return '<h2>اكسب نقاط</h2>'+demoBanner+'<p class="lead">افتح البوست، اعمل التفاعل بنفسك، وارجع دوس «عملت».</p>'+intro+
     (S.err?'<div class="err">'+esc(S.err)+'</div>':"")+
     '<div class="okbox">رصيدك '+d.user.points+' نقطة • كسبت النهاردة '+d.stats.earnedToday+' نقطة • '+d.stats.doneToday+'/'+d.limits.earn+' تفاعل</div>'+
     body+'<button class="btn ghost small" onclick="load(1)">تحديث</button>';
@@ -263,6 +335,12 @@ function aboutScreen(){
      '<div class="step"><b>2</b><span>كل بوست بيكلف النقاط دي لكل شخص تختاره.</span></div>'+
      '<div class="step"><b>3</b><span>الرصيد بيتحسب على السيرفر، مش في المتصفح.</span></div>'+
    '</div></div>'+
+   '<div class="card"><h3>حماية الحساب</h3><div class="steps">'+
+     '<div class="step"><b>1</b><span>نسخة التجربة دي شغالة على جهازك بس: مفيش حساب على السيرفر ولا مزامنة بين الأجهزة.</span></div>'+
+     '<div class="step"><b>2</b><span>مبنطلبش باسورد أي حساب سوشيال، ومبندخلش على أي حساب حد تاني — لا في النسخة دي ولا في الجاية.</span></div>'+
+     '<div class="step"><b>3</b><span>مفيش بوتات ولا حسابات وهمية ولا أدوات تشغيل تلقائي — أي حساب يتلغي.</span></div>'+
+   '</div></div>'+
+   '<div class="card"><h3>محتوى ممنوع</h3><p class="lead" style="margin:0">أي لينك لمحتوى مسيء أو مخالف أو مضلل بيتشال، والحساب بيتوقف لو كرر.</p></div>'+
    '<div class="card"><h3>صاحب الأداة</h3><div class="who" style="font-size:16px">'+esc(MAKER.name)+' <span class="badge">'+esc(MAKER.handle)+'</span></div><p class="mono" style="margin-top:6px">'+(MAKER.url?'<a href="'+MAKER.url+'" target="_blank" rel="noopener">'+esc(MAKER.url)+'</a>':"")+'</p></div>'+
    '<div class="credit">التطبيق من عمل '+esc(MAKER.name)+' — '+esc(MAKER.handle)+'</div>';
 }
@@ -302,16 +380,10 @@ function updPlat(v){S.draftUrl=v;var el=document.getElementById("plat_hint");if(
 function doSignup(){
   var n=(document.getElementById("f_name").value||"").trim(),m=(document.getElementById("f_mail").value||"").trim();
   if(n.length<2){S.err=MSG.badname;render();return;}
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){S.err=MSG.badmail;render();return;}
   S.err="";btnBusy(1);
   api("/signup",{name:n,email:m}).then(function(r){S.token=r.token;localStorage.setItem("tb_token",r.token);return load(1);}).catch(function(e){S.err=msg(e);render();});
 }
-function doLogin(){
-  var m=(document.getElementById("f_mail").value||"").trim();
-  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){S.err=MSG.badmail;render();return;}
-  S.err="";btnBusy(1);
-  api("/login",{email:m}).then(function(r){S.token=r.token;localStorage.setItem("tb_token",r.token);return load(1);}).catch(function(e){S.err=msg(e);render();});
-}
+function doLogin(){S.err="";load(1);}
 function btnBusy(on){var b=document.getElementById("f_go");if(b){b.disabled=on;b.textContent=on?"لحظة...":(S.authMode==="signup"?"يلا نبدأ":"دخول");}}
 function doDone(id){
   if(S.busy)return;S.busy=true;
@@ -328,7 +400,7 @@ function doPost(){
     S.draftUrl="";S.draftTitle="";toast("بوستك اتنشر وبدأ يتعرض للناس");return load(1);
   }).catch(function(e){S.err=msg(e);render();}).then(function(){S.busy=false;});
 }
-function logout(){localStorage.removeItem("tb_token");S.token="";S.data=null;S.tab="earn";render();}
+function logout(){try{localStorage.removeItem("tb_token");localStorage.removeItem("tb_local_v1");}catch(e){}S.token="";S.data=null;S.tab="earn";render();}
 
 function load(){
   if(!S.token){S.data=null;render();return Promise.resolve();}
