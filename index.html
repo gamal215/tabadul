@@ -171,13 +171,13 @@ function Llocal(path,body){
     var earnedToday=s.log.filter(function(l){return l.kind==="earn"&&l.at>=since;}).reduce(function(n,l){return n+l.delta;},0);
     return {user:s.me,feed:feed,myPosts:mine,log:s.log.map(function(l){return {at:l.at,delta:l.delta,text:l.text};}),
       stats:{doneToday:doneToday,earnedToday:earnedToday,postedToday:mine.filter(function(p){return p.createdAt>=since;}).length,totalDone:s.me.totalDone||0,incoming:s.me.incoming||0},
-      limits:{earn:20,posts:5,vipAt:60}};
+      limits:{earn:(s.me.totalDone||0)>=60?35:20,posts:(s.me.totalDone||0)>=60?10:5,vipAt:60}};
   }
   if(path==="/signup"){
     var name=(body.name||"").trim(), email=(body.email||"").trim();
     if(name.length<2)Lerr("badname");
     s.me={id:"me",name:name,email:email||"",points:WELCOME,joined:Date.now(),totalDone:0,incoming:0,vip:false,founder:false};
-    s.token="local";
+    s.token="local";s.log=[];s.posts=[];s.done=[];s.doneKeys=[];
     Llog(s,WELCOME,"نقاط ترحيب بيك في تبادل");s.log[0].kind="welcome";
     Lset(s);return {token:"local",user:s.me};
   }
@@ -191,7 +191,8 @@ function Llocal(path,body){
     if(title.length<2)Lerr("badtitle");
     var key=link.replace(/\/+$/,"").toLowerCase();
     if((s.posts||[]).some(function(p){return p.key===key;}))Lerr("duppost");
-    if((s.posts||[]).filter(function(p){return p.createdAt>=Date.now()-86400000;}).length>=5)Lerr("manyposts");
+    var maxPosts=(s.me.totalDone||0)>=60?10:5;
+    if((s.posts||[]).filter(function(p){return p.createdAt>=Date.now()-86400000;}).length>=maxPosts)Lerr("manyposts");
     var cost=slots*TASKS[task].p;
     if(s.me.points<cost)Lerr("points");
     s.me.points-=cost;
@@ -206,9 +207,10 @@ function Llocal(path,body){
     if(!d)Lerr("full");
     if(s.done.indexOf(pid)>=0)Lerr("already");
     var since2=Date.now()-86400000;
-    if(s.log.filter(function(l){return l.kind==="earn"&&l.at>=since2;}).length>=20)Lerr("cap");
+    var maxEarn=(s.me.totalDone||0)>=60?35:20;
+    if(s.log.filter(function(l){return l.kind==="earn"&&l.at>=since2;}).length>=maxEarn)Lerr("cap");
     var rw=TASKS[d.task].p;
-    s.me.points+=rw;s.me.totalDone=(s.me.totalDone||0)+1;s.done.push(pid);
+    s.me.points+=rw;s.me.totalDone=(s.me.totalDone||0)+1;s.me.vip=(s.me.totalDone>=60);s.done.push(pid);
     Llog(s,rw,TASKS[d.task].t+" على بوست "+d.ownerName);s.log[0].kind="earn";
     Lset(s);return {ok:true,points:rw,balance:s.me.points};
   }
